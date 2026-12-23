@@ -42,6 +42,7 @@ details p{margin:8px 0 2px;line-height:1.55;font-size:15.5px;color:#e4e0ff}
 #best{margin-top:12px;font-size:14px;color:#9a97c0}
 .foot{margin:22px 0 0;font-size:14px;color:#9a97c0;text-align:center}
 #cr p{margin:8px 0;line-height:1.5}#cr ul{margin:6px 0;padding-left:20px;line-height:1.5;font-size:14.5px;color:#e4e0ff}#cr li{margin-bottom:12px}#cr a{color:#9fd8ff}#cr audio{width:min(100%,360px);height:36px;margin-top:4px}
+.vrtop{justify-content:flex-start;flex-wrap:wrap;gap:14px;margin:14px 0 0}.vrtop #vrgo{font-size:18px;padding:14px 26px}.betabot{display:table;margin:18px auto 0}
 .beta{display:inline-block;margin:10px 0 0;padding:4px 12px;border-radius:8px;border:2px solid #ff8a00;color:#ff8a00;font-weight:600;font-size:14px;letter-spacing:.04em}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px 22px;margin-top:10px;font-size:15px}
 .opts label{display:flex;flex-direction:column;gap:6px;min-height:44px;color:#e4e0ff}
@@ -119,7 +120,7 @@ details p{margin:8px 0 2px;line-height:1.55;font-size:15.5px;color:#e4e0ff}
 <body>
 <div id="loading">LUMENS 7 · chargement du vaisseau…</div>
 <div id="menu" class="off"><div class="wrap">
-  <header class="top"><p class="kick">La légende du Glouton</p><h1>LUMENS 7</h1><p class="beta">VERSION TEST · jeu réservé aux casques de réalité virtuelle</p></header>
+  <header class="top"><p class="kick">La légende du Glouton</p><h1>LUMENS 7</h1><div class="row vrtop"><button class="btn" id="vrgo" disabled>Entrer en VR (menu dans le casque)</button><span id="vrnote">Recherche d'un casque…</span></div></header>
   <section class="pane on" id="p-main">
     <p class="lead">Jour 412. Le vaisseau <b>Lumens 7</b> dérive, réacteur mort. Son commandant a survécu en dévorant son équipage, une capsule de cryogénie après l'autre. Il est devenu le Glouton. Vous êtes la capsule n°7 : la dernière personne vivante à bord.</p>
     <button class="hero" data-go="horreur"><i>Mode principal</i><b>Aventure de Lumens 7</b><span>Quatre secteurs du vaisseau à traverser : la cryogénie, les quartiers de l'équipage, les serres inondées, puis le cœur du réacteur. Découvrez ce qui s'est passé et atteignez la capsule de sauvetage.</span><em>Jouer ›</em></button>
@@ -128,10 +129,7 @@ details p{margin:8px 0 2px;line-height:1.55;font-size:15.5px;color:#e4e0ff}
       <button class="big opt" data-go="options"><i>Réglages</i><b>Options</b><span>Son, visuel, difficulté, confort en VR, commandes.</span></button>
       <button class="big crd" data-go="credits"><i>À propos</i><b>Crédits</b><span>L'équipe, la technologie et les musiques à écouter.</span></button>
     </div>
-    <div class="row">
-      <span id="vrnote">Recherche d'un casque…</span>
-      <button class="btn" id="vrgo" disabled>Entrer en VR (menu dans le casque)</button>
-    </div>
+    <p class="beta betabot">VERSION TEST · jeu réservé aux casques de réalité virtuelle</p>
     <nav class="sec"><button class="lnk" data-go="scores">Tableau des scores</button><button class="lnk" data-go="legende">La légende complète</button></nav>
   </section>
   <section class="pane" id="p-arcade"><button class="back" data-go="main">‹ Retour</button><h2>Arcade <small>mode bonus</small></h2>
