@@ -147,10 +147,10 @@ details p{margin:8px 0 2px;line-height:1.55;font-size:15.5px;color:#e4e0ff}
     <button class="mode sp" data-m="spectre"><b>Jouer un Spectre</b><span>Choisissez votre spectre et coincez le Glouton avec vos trois alliés avant qu'il ne vide le labyrinthe. Méfiez-vous des super-pastilles.</span></button>
     </div>
   <div id="pick"><p>Quel spectre voulez-vous incarner ?</p><div class="ghosts">
-    <button class="gh" data-g="0" style="--c:#ff4a4a"><b>Rubis</b><span>L'ancien médecin de bord. Le plus rapide des quatre.</span></button>
+    <button class="gh" data-g="0" style="--c:#ff4a4a"><b>Rouge</b><span>L'ancien médecin de bord. Le plus rapide des quatre.</span></button>
     <button class="gh" data-g="1" style="--c:#ff8de0"><b>Rose</b><span>L'ingénieure. Voit le Glouton à travers les murs.</span></button>
-    <button class="gh" data-g="2" style="--c:#3cf0ff"><b>Cyan</b><span>La pilote. Accélération foudroyante avec le grip gauche.</span></button>
-    <button class="gh" data-g="3" style="--c:#ffa630"><b>Ambre</b><span>Le mécanicien. Se reforme deux fois plus vite après avoir été dévoré.</span></button>
+    <button class="gh" data-g="2" style="--c:#3cf0ff"><b>Bleu</b><span>La pilote. Accélération foudroyante avec le grip gauche.</span></button>
+    <button class="gh" data-g="3" style="--c:#ffa630"><b>Orange</b><span>Le mécanicien. Se reforme deux fois plus vite après avoir été dévoré.</span></button>
   </div></div>
   </section>
   <section class="pane" id="p-horreur"><button class="back" data-go="main">‹ Retour</button><h2>Aventure de Lumens 7</h2>
@@ -188,7 +188,7 @@ details p{margin:8px 0 2px;line-height:1.55;font-size:15.5px;color:#e4e0ff}
     <p>Le <b>Lumens 7</b> était un vaisseau colonial. Au jour 31 du voyage, son réacteur principal s'est arrêté au milieu du vide. Pour économiser les rations, l'équipage est parti en cryogénie. Le commandant est resté éveillé pour veiller sur eux.</p>  
     
     <p>On raconte que le Glouton n'a pas toujours été une boule jaune affamée. Les rations ont fondu en quelques semaines. La faim, elle, n'est jamais partie. Alors il a mangé. Une capsule après l'autre. Sa peau a jauni, sa bouche ne s'est plus refermée.</p>
-    <p>Les spectres qui hantent ses labyrinthes sont ceux qu'il a dévorés : Rubis, Rose, Cyan et Ambre. Vous, vous êtes la capsule n°7. La dernière personne vivante à bord. Pour survivre, il faut remonter les quatre ponts du vaisseau jusqu'au hangar, où attend la dernière capsule de sauvetage.</p>
+    <p>Les spectres qui hantent ses labyrinthes sont ceux qu'il a dévorés : Rouge, Rose, Bleu et Orange. Vous, vous êtes la capsule n°7. La dernière personne vivante à bord. Pour survivre, il faut remonter les quatre ponts du vaisseau jusqu'au hangar, où attend la dernière capsule de sauvetage.</p>
   
 </section>
   <section class="pane cred" id="p-credits"><p class="kick">À propos · 1/2</p><h2>Crédits</h2><p class="subt">Lumens 7 — jeu original</p>
@@ -523,7 +523,7 @@ function mirror(g){for(let j=0;j<g.h;j++)for(let i=0;i<(g.w>>1);i++)g.a[j*g.w+g.
 // ================= MODELS =================
 function disposeTree(o){o.traverse(m=>{if(m.geometry)m.geometry.dispose();if(m.material){for(const mm of [].concat(m.material)){for(const k in mm){const v=mm[k];if(v&&v.isTexture)v.dispose();}mm.dispose();}}});}
 const GHOSTCOL=[0xff2a2a,0xff8de0,0x3cf0ff,0xffa630];
-const GHOSTNAME=['Rubis','Rose','Cyan','Ambre'];
+const GHOSTNAME=['Rouge','Rose','Bleu','Orange'];
 const hexc=k=>'#'+GHOSTCOL[k].toString(16).padStart(6,'0');
 const PERK=['le plus rapide des spectres','vous voyez le Glouton à travers les murs','Maj ou grip gauche : accélération foudroyante','vous vous reformez deux fois plus vite'];
 const LINES_G=[['Commandant… j\'étais votre médecin. Rendez-moi mon corps.','Le docteur est toujours là, commandant.','Vous m\'avez mangé en premier. Je ne l\'oublierai pas.'],
@@ -531,7 +531,7 @@ const LINES_G=[['Commandant… j\'étais votre médecin. Rendez-moi mon corps.',
  ['Je pilotais le Lumens 7. Maintenant je pilote votre perte.','Tournez à gauche… ou pas.','Le vide est froid, commandant. Vous verrez.'],
  ['N\'approchez pas… s\'il vous plaît.','Même mort, j\'ai peur de vous.','Vous aviez faim. Tellement faim.']];
 const CALLS=['Je le vois ! Il file vers le {d} !','Il est dans le quart {d}, je le coince !','Par ici ! Quart {d} !','Il dévore tout côté {d}, vite !'];
-const FRUITS=[['Cerise',100,0xff2030],['Fraise',300,0xff3050],['Orange',500,0xff9a20],['Pomme',700,0x50d040],['Melon',1000,0x60c060],['Étoile spatiale',2000,0xffe040]];
+const FRUITS=[['Cerise',100,0xff2030],['Fraise',300,0xff3050],['Mandarine',500,0xff9a20],['Pomme',700,0x50d040],['Melon',1000,0x60c060],['Étoile spatiale',2000,0xffe040]];
 function makeFruit(k){const grp=new THREE.Group(),col=FRUITS[k][2],M=(c,e=.35)=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:e,roughness:.35});
   const stem=(x,y,z,l,rz)=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,l,6),M(0x2f7a20,.2));s.position.set(x,y,z);s.rotation.z=rz;grp.add(s);};
   if(k===0){for(const sx of[-1,1]){const c=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),M(col));c.position.set(sx*.16,0,0);grp.add(c);stem(sx*.08,.25,0,.4,sx*.45);}}
@@ -644,7 +644,7 @@ function buildArcadeWalls(g,H,col,group,ins=1.0,sub=10){const T=g.T,q=T/sub,side
 // ================= ARCADE MODES =================
 const LV=[null,
   {c:'#2140ff',fog:0x03031a,n:'Pont d\'observation'},{c:'#7a2bff',fog:0x08031a,n:'Serres hydroponiques'},{c:'#00c8a0',fog:0x021410,n:'Soute à cargaison'},
-  {c:'#ff8a00',fog:0x140a02,n:'Salle des machines'},{c:'#ff2aa0',fog:0x14020c,n:'Quartiers de l\'équipage'},{c:'#20d040',fog:0x031403,n:'Infirmerie du Dr Rubis'},
+  {c:'#ff8a00',fog:0x140a02,n:'Salle des machines'},{c:'#ff2aa0',fog:0x14020c,n:'Quartiers de l\'équipage'},{c:'#20d040',fog:0x031403,n:'Infirmerie du Dr Rouge'},
   {c:'#d8d8ff',fog:0x0a0a14,n:'Pont de commandement'},{c:'#ff2020',fog:0x1a0202,n:'Cœur du réacteur'}];
 const FINAL=8;
 const LORE=['',
@@ -653,7 +653,7 @@ const LORE=['',
   'Souvenir n°3 : « J\'ai fermé la soute à clé. Personne ne doit savoir qu\'il ne reste presque rien. »',
   'Souvenir n°4 : « Le réacteur fuit dans les conduits. Il chante. Il a faim, lui aussi. »',
   'Souvenir n°5 : « Les capsules de cryogénie sont si chaudes. Si pleines. Juste une. »',
-  'Souvenir n°6 : « Rubis m\'a regardé avec peur. Elle avait compris. Elle était la première. »',
+  'Souvenir n°6 : « Rouge m\'a regardé avec peur. Elle avait compris. Elle était la première. »',
   'Souvenir n°7 : « Ma bouche ne se ferme plus. Le cœur du réacteur m\'appelle. Encore un pont… »'];
 function texCore(){const c=cnv(256),x=c.getContext('2d');x.drawImage(noiseCanvas(128,4,5,v=>[255,120+v*135,v*80]),0,0,256,256);for(let k=0;k<40;k++){x.strokeStyle=`rgba(255,255,200,${rf(.2,.7)})`;x.lineWidth=rf(1,3);x.beginPath();let px=rf(0,256),py=rf(0,256);x.moveTo(px,py);for(let s=0;s<8;s++){px+=rf(-20,20);py+=rf(-20,20);x.lineTo(px,py);}x.stroke();}return tex(c,1,1);}
 function arcade(role,carry){
@@ -714,7 +714,7 @@ function arcade(role,carry){
   function eatAt(i,j,isPlayer){const p=pellets.get(j*g.w+i);if(!p)return;pellets.delete(j*g.w+i);remaining--;st.pfDirty=true;st.dots++;st.idle=0;
     if(p.pow){p.mesh.visible=false;st.fright=FRIGHT*D.f;st.combo=0;ghosts.forEach(m=>{if(m.state==='out'){m.state='fright';reverse(m);}});if(role!=='demo')sfx.power();if(role==='spectre')say('Le Glouton a avalé une super-pastille ! FUYEZ !',3,'','#3cf0ff');if(isPlayer)st.score+=50;}
     else{const eaten=totalP-remaining;if(eaten===70||eaten===170)spawnFruit();pim.setMatrixAt(p.n,zero);pim.instanceMatrix.needsUpdate=true;if(isPlayer){st.score+=10;sfx.waka(st.waka^=1);}else if(role==='spectre'&&R()<.3)sfx.waka(st.waka^=1);}
-    if(remaining<=0){if(role==='glouton'&&final){st.coreOpen=true;g.doors=null;door.visible=false;st.fright=0;ghosts.forEach(m=>{m.state='dead';});setG(siren,0);music.play('horror',{track:'horreur'});sfx.roar(.7,0);say('Le labyrinthe est vide. La maison des spectres s\'ouvre. Rubis, Rose, Cyan et Ambre s\'écartent en silence : ils veulent que vous entriez. Mangez le cœur du réacteur.',8,'LE CŒUR','#ff6020');}
+    if(remaining<=0){if(role==='glouton'&&final){st.coreOpen=true;g.doors=null;door.visible=false;st.fright=0;ghosts.forEach(m=>{m.state='dead';});setG(siren,0);music.play('horror',{track:'horreur'});sfx.roar(.7,0);say('Le labyrinthe est vide. La maison des spectres s\'ouvre. Rouge, Rose, Bleu et Orange s\'écartent en silence : ils veulent que vous entriez. Mangez le cœur du réacteur.',8,'LE CŒUR','#ff6020');}
       else if(role==='glouton'){st.freeze=5.5;st.next={level:level+1,score:st.score+1000,lives:st.lives,bonusLife:st.bonusLife};say(LORE[level]||'Labyrinthe nettoyé !',5.5,`PONT ${level} NETTOYÉ · +1000`,'#ffe21a');sfx.catch();}
       else if(role==='spectre'){st.over=true;st.win=false;sfx.die();submitScore('spectre',st.score,GHOSTNAME[selGhost]);}else st.next={};}}
   function spawnFruit(){if(st.fruit)return;const k=Math.min(5,level-1+st.fruitN);st.fruitN++;const mesh=makeFruit(k);mesh.position.set(g.wx(start[0]),1,g.wz(start[1]));world.add(mesh);st.fruit={k,t:10,mesh,i:start[0],j:start[1]};st.pfDirty=true;
@@ -735,10 +735,10 @@ function arcade(role,carry){
     if(inHouse(m.ci,m.cj)){tx=OUT[0];tz=OUT[1]-1;}
     else if(st.phase==='scatter'&&!elroy){[tx,tz]=scatterT(m.k);}
     else switch(m.k){
-      case 0:tx=gi;tz=gj;break;// Rubis: straight at you
+      case 0:tx=gi;tz=gj;break;// Rouge: straight at you
       case 1:[tx,tz]=ahead(4);break;// Rose: 4 tiles ahead of you
-      case 2:{const[ai,aj]=ahead(2),r0=ghosts[0];tx=2*ai-g.ti(r0.x);tz=2*aj-g.tj(r0.z);break;}// Cyan: Rubis' vector doubled
-      default:if(Math.hypot(m.ci-gi,m.cj-gj)>8){tx=gi;tz=gj;}else[tx,tz]=scatterT(3);}// Ambre: shy within 8 tiles
+      case 2:{const[ai,aj]=ahead(2),r0=ghosts[0];tx=2*ai-g.ti(r0.x);tz=2*aj-g.tj(r0.z);break;}// Bleu: Rouge' vector doubled
+      default:if(Math.hypot(m.ci-gi,m.cj-gj)>8){tx=gi;tz=gj;}else[tx,tz]=scatterT(3);}// Orange: shy within 8 tiles
     let best=null,bv=1e9;for(const o of opts){const v=(m.ci+o[0]-tx)**2+(m.cj+o[1]-tz)**2;if(v<bv){bv=v;best=o;}}return best;}
   function gloutonChoose(m){const opts=DIRS.filter(([a,b])=>g.open(m.ci+a,m.cj+b)&&!inHouse(m.ci+a,m.cj+b));if(!opts.length)return null;
     if(st.pfDirty){const src=[];for(const k of pellets.keys())src.push([k%g.w,Math.floor(k/g.w)]);if(st.fruit)src.push([st.fruit.i,st.fruit.j]);st.pf=g.bfs(src);st.pfDirty=false;}
@@ -815,7 +815,7 @@ function arcade(role,carry){
     else if(role==='glouton')fade(st.ending?0x1a0600:0xff0000,st.ending?.82:st.dying?.35:0);else fade(0,0);}
   // minimap base
   const mm=cnv(g.w*8,g.h*8),mx=mm.getContext('2d');mx.fillStyle='rgba(0,0,20,.7)';mx.fillRect(0,0,mm.width,mm.height);mx.fillStyle=wallCol;for(let j=0;j<g.h;j++)for(let i=0;i<g.w;i++)if(g.wall(i,j))mx.fillRect(i*8,j*8,8,8);mx.fillStyle='#ff8de0';mx.fillRect(OUT[0]*8,(OUT[1]+1)*8+3,8,2);
-  function drawHUDm(){if(role==='demo')return;if(st.over&&st.ending){bigText('LA FAIM S\'ÉTEINT',`Vous avalez le cœur du réacteur. La lumière vous traverse et, pour la première fois depuis 412 jours, vous n'avez plus faim. Les spectres de Rubis, Rose, Cyan et Ambre se dissipent, enfin libres. Le Lumens 7 dérive, silencieux… Mais tout au fond, en cryogénie, la capsule n°7 vient de s'ouvrir. Bonus de fin : ${st.bonus}. Score final : ${st.score}. ${inXR?'Gâchette':'Entrée'} : menu.`,'#ff6020');return;}const s=Math.min(HW,HH)<500?1:1.25,fs=18*s;hx.font=`${fs}px Bungee,Impact,sans-serif`;
+  function drawHUDm(){if(role==='demo')return;if(st.over&&st.ending){bigText('LA FAIM S\'ÉTEINT',`Vous avalez le cœur du réacteur. La lumière vous traverse et, pour la première fois depuis 412 jours, vous n'avez plus faim. Les spectres de Rouge, Rose, Bleu et Orange se dissipent, enfin libres. Le Lumens 7 dérive, silencieux… Mais tout au fond, en cryogénie, la capsule n°7 vient de s'ouvrir. Bonus de fin : ${st.bonus}. Score final : ${st.score}. ${inXR?'Gâchette':'Entrée'} : menu.`,'#ff6020');return;}const s=Math.min(HW,HH)<500?1:1.25,fs=18*s;hx.font=`${fs}px Bungee,Impact,sans-serif`;
     const ox=inXR?HW/2-85-14-230*s:16,oy=inXR?HH*.69:16;panel(ox,oy,230*s,role==='glouton'?92*s:92*s,.55);hx.fillStyle='#ffe21a';hx.fillText(`SCORE ${st.score}`,ox+12,oy+28*s);
     hx.font=`600 ${15*s}px 'Chakra Petch',sans-serif`;hx.fillStyle='#fff';
     if(role==='glouton'){hx.fillText(final?(st.coreOpen?'Atteignez le cœur !':`Niveau final   Pastilles ${remaining}`):`Niveau ${level}/${FINAL}   Pastilles ${remaining}`,ox+12,oy+52*s);for(let k=0;k<st.lives;k++){hx.fillStyle='#ffe21a';hx.beginPath();hx.moveTo(ox+22+k*24*s,oy+74*s);hx.arc(ox+22+k*24*s,oy+74*s,9*s,.6,Math.PI*2-.6);hx.fill();}}
@@ -1023,11 +1023,11 @@ const ALOGS=[
   [1,'SYSTÈME CRYO','Réveil d\'urgence de l\'occupant n°7. Occupants 1 à 6 : aucun signe vital. Jour 412 depuis l\'avarie du réacteur. Capsule de sauvetage : hangar du pont A, quatre ponts plus haut. Ascenseur de service : trois cartes d\'accès d\'officier requises.'],
   [1,'JOURNAL DU COMMANDANT — JOUR 31','Le réacteur principal est mort. Nous dérivons hors de toute route commerciale. Les rations tiendront soixante jours, peut-être soixante-dix. L\'équipage part en cryogénie demain. Moi, je reste éveillé pour veiller sur eux.'],
   [1,'JOURNAL DU COMMANDANT — JOUR 97','Plus de rations depuis neuf jours. Mon ventre est un trou noir. Les capsules ronronnent dans la soute… si chaudes. Si pleines. Personne ne saura.'],
-  [2,'JOURNAL DE ROSE — JOUR 140','Le commandant ne dort plus. Il rôde devant les cabines la nuit. J\'ai branché les lasers de sécurité dans les coursives : s\'il passe, l\'alarme sonnera. Cyan dit qu\'il suffit de se baisser pour passer dessous.'],
-  [2,'JOURNAL DE CYAN — JOUR 151','J\'ai retiré les fusibles de l\'ascenseur pour l\'empêcher de monter aux serres. Je les ai cachés dans les cabines. Si quelqu\'un lit ça : rebranchez-les, et ne vous retournez pas.'],
-  [2,'JOURNAL DU COMMANDANT — JOUR 230','Rose et Cyan ont tenté de m\'arrêter. Je les entends encore la nuit, leurs petits draps qui flottent dans les couloirs. Ma peau a jauni. Je ne passe plus dans les conduits d\'aération. Je me sens rond. Je me sens bien.'],
-  [3,'JOURNAL D\'AMBRE — JOUR 260','La pompe principale a lâché, les serres sont inondées. L\'eau clapote à chaque pas : il entend tout. Pour vider le sas de l\'ascenseur, il faut ouvrir les trois vannes. Ça fait un bruit d\'enfer.'],
-  [3,'JOURNAL DU DR RUBIS — JOUR 88','Ce n\'est pas de la folie. Le réacteur fuit dans les conduits. Ceux qui restent éveillés trop près du cœur finissent par avoir faim, une faim qui ne s\'arrête jamais. Le commandant jaunit. J\'ai mis la capsule 7 en isolement. Si elle se réveille, qu\'elle ne fasse confiance à personne. Pas même à son estomac.'],
+  [2,'JOURNAL DE ROSE — JOUR 140','Le commandant ne dort plus. Il rôde devant les cabines la nuit. J\'ai branché les lasers de sécurité dans les coursives : s\'il passe, l\'alarme sonnera. Bleu dit qu\'il suffit de se baisser pour passer dessous.'],
+  [2,'JOURNAL DE BLEU — JOUR 151','J\'ai retiré les fusibles de l\'ascenseur pour l\'empêcher de monter aux serres. Je les ai cachés dans les cabines. Si quelqu\'un lit ça : rebranchez-les, et ne vous retournez pas.'],
+  [2,'JOURNAL DU COMMANDANT — JOUR 230','Rose et Bleu ont tenté de m\'arrêter. Je les entends encore la nuit, leurs petits draps qui flottent dans les couloirs. Ma peau a jauni. Je ne passe plus dans les conduits d\'aération. Je me sens rond. Je me sens bien.'],
+  [3,'JOURNAL D\'ORANGE — JOUR 260','La pompe principale a lâché, les serres sont inondées. L\'eau clapote à chaque pas : il entend tout. Pour vider le sas de l\'ascenseur, il faut ouvrir les trois vannes. Ça fait un bruit d\'enfer.'],
+  [3,'JOURNAL DU DR ROUGE — JOUR 88','Ce n\'est pas de la folie. Le réacteur fuit dans les conduits. Ceux qui restent éveillés trop près du cœur finissent par avoir faim, une faim qui ne s\'arrête jamais. Le commandant jaunit. J\'ai mis la capsule 7 en isolement. Si elle se réveille, qu\'elle ne fasse confiance à personne. Pas même à son estomac.'],
   [3,'JOURNAL DU COMMANDANT — JOUR 380','Les plantes poussent encore sous les lampes. Je n\'en veux pas. Je ne veux plus que de la viande qui court.'],
   [4,'SYSTÈME RÉACTEUR','Cœur instable : pulsations radioactives périodiques. Personnel : s\'abriter derrière une paroi, dans un casier ou un conduit pendant chaque pulsation. Hangar de secours : trois relais à activer. Séquence d\'évacuation : 90 secondes.'],
   [4,'JOURNAL DU COMMANDANT — JOUR 411','Il ne reste que la capsule 7. J\'ai gardé le meilleur pour la fin. Je crois que je vais la réveiller. Je préfère quand ils courent.']];
@@ -1166,7 +1166,7 @@ function horror(opt={}){
   for(let k=0;k<22;k++){const[i,j]=pick(tiles);const d=decal(bloodT[k%2],rf(.8,2),rf(.8,2));d.rotation.set(-Math.PI/2,0,rf(0,6));d.position.set(g.wx(i)+rf(-1,1),.012+k*.0004,g.wz(j)+rf(-1,1));world.add(d);d.receiveShadow=true;}
   for(let k=0;k<12;k++){const[i,j]=pick(tiles);const b=makeBones(0);b.position.set(g.wx(i)+rf(-.8,.8),0,g.wz(j)+rf(-.8,.8));world.add(b);}
   const onWall=(i,j,obj,y)=>{for(const[a,b]of DIRS.slice().sort(()=>R()-.5)){if(!g.wall(i+a,j+b)||ventSet.has((j+b)*g.w+i+a))continue;obj.position.set(g.wx(i)+a*(T/2-.02),y,g.wz(j)+b*(T/2-.02));obj.rotation.y=Math.atan2(-a,-b);return[a,b];}return null;};
-  const words=[['SAUVE TA VIE','IL M\'A MANGÉ UNE JAMBE','NE DORS PAS','IL A FAIM','CACHE-TOI','PLUS QU\'UN','COURS','NE TE RETOURNE PAS','AIDEZ-MOI','IL COMPTE LES CAPSULES'],['BAISSE-TOI','IL ÉCOUTE AUX PORTES','SAUVE TA VIE','IL A MANGÉ CYAN','NE CRIE PAS','IL M\'A PRIS MON BRAS','PAS LA CABINE 4','IL SOURIT','FUIS','J\'AI FAIM AUSSI'],['L\'EAU PARLE','MARCHE DOUCEMENT','IL M\'A MANGÉ UNE JAMBE','AMBRE A COULÉ','TAIS-TOI','SAUVE TA VIE','ROSE ?','NE BOIS PAS','IL AIME LA VIANDE','IL EST DANS LES PLANTES'],['LA CAPSULE EST LÀ','SAUVE TA VIE','ABRITE-TOI','90 SECONDES','IL A PEUR DU CŒUR','COURS','NE T\'ARRÊTE PAS','IL CHANTE','IL ARRIVE','PLUS QUE TOI']][SEC-1];
+  const words=[['SAUVE TA VIE','IL M\'A MANGÉ UNE JAMBE','NE DORS PAS','IL A FAIM','CACHE-TOI','PLUS QU\'UN','COURS','NE TE RETOURNE PAS','AIDEZ-MOI','IL COMPTE LES CAPSULES'],['BAISSE-TOI','IL ÉCOUTE AUX PORTES','SAUVE TA VIE','IL A MANGÉ BLEU','NE CRIE PAS','IL M\'A PRIS MON BRAS','PAS LA CABINE 4','IL SOURIT','FUIS','J\'AI FAIM AUSSI'],['L\'EAU PARLE','MARCHE DOUCEMENT','IL M\'A MANGÉ UNE JAMBE','ORANGE A COULÉ','TAIS-TOI','SAUVE TA VIE','ROSE ?','NE BOIS PAS','IL AIME LA VIANDE','IL EST DANS LES PLANTES'],['LA CAPSULE EST LÀ','SAUVE TA VIE','ABRITE-TOI','90 SECONDES','IL A PEUR DU CŒUR','COURS','NE T\'ARRÊTE PAS','IL CHANTE','IL ARRIVE','PLUS QUE TOI']][SEC-1];
   for(let k=0;k<words.length;k++){const[i,j]=k===0&&SEC===1?[2,1]:pick(tiles);const d=decal(texWriting(words[k]),2.4,1.2);if(onWall(i,j,d,1.7))world.add(d);}
   for(let k=0;k<8;k++){const[i,j]=pick(tiles);const d=decal(bloodT[2],1,1.6);if(onWall(i,j,d,1.3))world.add(d);}
   // emergency lights
@@ -1177,7 +1177,7 @@ function horror(opt={}){
   // terminals / logs
   const LOGS=ALOGS.map(l=>[l[1],l[2]]);const terms=[];const mkTerm=(i,j,idx)=>{const grp=new THREE.Group();grp.position.set(g.wx(i),0,g.wz(j));const red=idx===SECRET_LOG;
     const box=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.45),new THREE.MeshStandardMaterial({color:0x3a3f44,metalness:.5,roughness:.6}));box.position.y=.55;box.castShadow=true;grp.add(box);
-    const scr=new THREE.Mesh(new THREE.PlaneGeometry(.66,.42),new THREE.MeshBasicMaterial({map:texTerminal(idx===0?'CRYO-7':red?'DR RUBIS':LOGS[idx][0].startsWith('SYSTÈME')?'SYSTÈME':'JOURNAL '+(idx+1),['> lecture…','> '+(idx===0?'occupant 7':red?'confidentiel':'pont '+'DCBA'[SEC-1]),'> [approchez]'],red?'#ff4a3a':'#38ff8a')}));scr.position.set(0,.95,.235);scr.rotation.x=-.35;grp.add(scr);
+    const scr=new THREE.Mesh(new THREE.PlaneGeometry(.66,.42),new THREE.MeshBasicMaterial({map:texTerminal(idx===0?'CRYO-7':red?'DR ROUGE':LOGS[idx][0].startsWith('SYSTÈME')?'SYSTÈME':'JOURNAL '+(idx+1),['> lecture…','> '+(idx===0?'occupant 7':red?'confidentiel':'pont '+'DCBA'[SEC-1]),'> [approchez]'],red?'#ff4a3a':'#38ff8a')}));scr.position.set(0,.95,.235);scr.rotation.x=-.35;grp.add(scr);
     const sp=glowSprite(red?texGlow(255,60,40):texGlow(60,255,140),1.4);sp.position.set(0,.95,.4);grp.add(sp);
     const d=onWall(i,j,grp,0);if(d){grp.position.x-=d[0]*.3;grp.position.z-=d[1]*.3;}world.add(grp);terms.push({grp,idx,read:false,x:grp.position.x,z:grp.position.z});obst.push({x:grp.position.x,z:grp.position.z,r:.45});};
   mkTerm(termSpot[0],termSpot[1],secLogs[0]);logT.forEach((t,k)=>mkTerm(t[0],t[1],secLogs[k+1]));
@@ -1456,7 +1456,7 @@ function horror(opt={}){
   const ENDINGS={
     normal:['ÉVADÉ','La capsule se détache du Lumens 7 et file dans le noir. Vous avez traversé les quatre ponts. Vous êtes vivant. Par le hublot, une silhouette ronde et jaune vous regarde partir, la bouche ouverte. Elle a toujours faim. Et votre capsule n\'a que trente jours de rations…'],
     ignorant:['SEUL DANS LE NOIR','Vous fuyez sans savoir ce qui s\'est passé à bord. Derrière le hublot, une silhouette ronde vous regarde partir. Vous ne comprendrez jamais le message écrit en sang près de votre capsule : « NE DORS PAS ».'],
-    verite:['LA VÉRITÉ','Le Dr Rubis avait raison : la faim venait du réacteur. Le commandant n\'était que le premier. Les voyants de votre capsule clignotent : « contamination détectée, occupant 7 ». Vous regardez vos mains. Elles jaunissent. Et vous avez… si faim.'],
+    verite:['LA VÉRITÉ','Le Dr Rouge avait raison : la faim venait du réacteur. Le commandant n\'était que le premier. Les voyants de votre capsule clignotent : « contamination détectée, occupant 7 ». Vous regardez vos mains. Elles jaunissent. Et vous avez… si faim.'],
   };
   function drawHUDh(){const s=Math.min(HW,HH)<500?1:1.2;const ox=inXR?170:18,oy=inXR?150:18;
     if(st.phase==='intro'&&SEC>1){hx.textAlign='center';introLines.forEach((l,k)=>{if(k>st.introLine)return;const f=k===1?Math.min(48,HW/14):Math.min(22,HW/32);hx.font=k===1?`${f}px Bungee,Impact,sans-serif`:`600 ${f}px 'Chakra Petch',sans-serif`;hx.fillStyle=k===1?'#ff3b2f':'#cfcbef';hx.fillText(l,HW/2,HH*.36+k*Math.min(56,HW/14));});hx.textAlign='left';return;}
@@ -1468,7 +1468,7 @@ function horror(opt={}){
     if(st.phase==='win'){if(st.winT>1.5){const[t1,t2]=ENDINGS[st.ending];hx.fillStyle='#111';hx.textAlign='center';hx.font=`${Math.min(52,HW/14)}px Bungee,Impact,sans-serif`;hx.fillText(t1,HW/2,HH*.3);hx.font=`600 ${Math.min(20,HW/40)}px 'Chakra Petch',sans-serif`;
       wrap(t2,Math.min(HW*.85,700)).forEach((l,i)=>hx.fillText(l,HW/2,HH*.3+50+i*28));
       hx.fillText(`Journaux lus : ${st.read.size}/${ALOGS.length} · Temps total : ${st.timeStr} · Score : ${st.score}${NM?' (cauchemar ×2)':''}`,HW/2,HH*.72);
-      hx.fillText(st.ending==='verite'?'Fin 3/3 découverte : vous connaissez toute la légende.':`Il existe d'autres fins. Lisez tous les journaux, y compris celui du Dr Rubis…`,HW/2,HH*.72+30);
+      hx.fillText(st.ending==='verite'?'Fin 3/3 découverte : vous connaissez toute la légende.':`Il existe d'autres fins. Lisez tous les journaux, y compris celui du Dr Rouge…`,HW/2,HH*.72+30);
       if(!entry)hx.fillText(inXR?'Gâchette : menu':'Entrée : menu',HW/2,HH*.9);hx.textAlign='left';}return;}
     if(st.hidden){if(!inXR){hx.fillStyle='rgba(0,0,0,.93)';hx.fillRect(0,0,HW,HH);for(let k=0;k<6;k++)hx.clearRect(HW*.18,HH*.36+k*HH*.05,HW*.64,HH*.022);}
       else{hx.fillStyle='rgba(0,0,0,.6)';for(let k=0;k<7;k++)hx.fillRect(HW*.15,HH*.33+k*HH*.05-HH*.03,HW*.7,HH*.028);}
