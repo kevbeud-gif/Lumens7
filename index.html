@@ -902,7 +902,7 @@ function arcadeSelectScene(){setSeed(8);const world=new THREE.Group();scene.add(
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({map:texNeonFloor(),roughness:.6}));fl.rotation.x=-Math.PI/2;world.add(fl);
   const gl=makeGlouton(2.1,false);gl.position.set(-3.2,2.3,-7.5);gl.rotation.y=Math.PI/2;world.add(gl);
   const pm=new THREE.MeshStandardMaterial({color:0xffd9b8,emissive:0xffb080,emissiveIntensity:1.6});const pel=[];for(let k=0;k<12;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.17,12,8),pm);m.position.set(-1.4+k*.5,2.1,-7.5);world.add(m);pel.push(m);}
-  const ghosts=GHOSTCOL.map((c,k)=>{const gh=makeGhost(c);gh.scale.setScalar(1.25);gh.position.set(3.1+(k%2)*1.5,k<2?2.3:.6,-7.6+(k%2)*.4);world.add(gh);return gh;});
+  const GX=k=>1.3+k*1.5,GY=1.75,GZ=-7.8;const ghosts=GHOSTCOL.map((c,k)=>{const gh=makeGhost(c);gh.scale.setScalar(1.1);gh.position.set(GX(k),GY,GZ);world.add(gh);return gh;});
   const all=[gl,...ghosts],base=all.map(o=>o.scale.x);
   const halo=new THREE.Mesh(new THREE.RingGeometry(1,1.15,48),new THREE.MeshBasicMaterial({color:0xffe21a,side:THREE.DoubleSide,transparent:true,opacity:.9}));world.add(halo);
   world.add(new THREE.HemisphereLight(0x9a9aff,0x101030,1.4));const kl=new THREE.DirectionalLight(0xffffff,1.6);kl.position.set(2,6,4);world.add(kl);
@@ -910,10 +910,10 @@ function arcadeSelectScene(){setSeed(8);const world=new THREE.Group();scene.add(
   const title=titlePlane(5,1.45,false,'ARCADE');title.position.set(0,5.4,-9);world.add(title);
   let t=0,sel=0;const camW=new THREE.Vector3();
   function update(dt){t+=dt;camera.getWorldPosition(camW);setMouth(gl,Math.abs(Math.sin(t*6))*.6);
-    for(const m of pel){m.position.x-=dt*1.3;if(m.position.x<gl.position.x+.9)m.position.x+=12*.5;m.visible=m.position.x<2.2;}
+    for(const m of pel){m.position.x-=dt*1.3;if(m.position.x<gl.position.x+.9)m.position.x+=12*.5;m.visible=m.position.x<.55;}
     ghosts.forEach((gh,k)=>{gh.rotation.y=Math.atan2(camW.x-gh.position.x,camW.z-gh.position.z);gh.userData.body.rotation.y=t*1.5;ghostLook(gh,camW.x,camW.y,camW.z);});
-    all.forEach((o,k)=>{const on=k===sel,tg=base[k]*(on?1.22:.9);o.scale.setScalar(o.scale.x+(tg-o.scale.x)*Math.min(1,dt*8));o.position.y+=((k===0?2.3:k<3?2.3:.6)+(on?Math.sin(t*3)*.12:0)-o.position.y)*Math.min(1,dt*6);});
-    const o=all[sel];const r=sel===0?2.6:1.15;halo.position.set(o.position.x,o.position.y,o.position.z+.05);halo.scale.setScalar(r+Math.sin(t*4)*.05);halo.material.color.setHex(sel===0?0xffe21a:GHOSTCOL[sel-1]);
+    all.forEach((o,k)=>{const on=k===sel,tg=base[k]*(on?1.3:.88),e=Math.min(1,dt*7);o.scale.setScalar(o.scale.x+(tg-o.scale.x)*e);const ty=(k===0?2.3:GY)+(on?Math.sin(t*3)*.12:0),tz=(k===0?-7.5:GZ)+(on&&k>0?1.1:0);o.position.y+=(ty-o.position.y)*e;o.position.z+=(tz-o.position.z)*e;});
+    const o=all[sel];const r=sel===0?2.6:1.15;halo.position.set(o.position.x,o.position.y+(sel===0?0:.62*o.scale.x),o.position.z+(sel===0?.05:-.3));halo.scale.setScalar(r+Math.sin(t*4)*.05);halo.material.color.setHex(sel===0?0xffe21a:GHOSTCOL[sel-1]);
     spot.position.set(o.position.x,o.position.y+1.5,o.position.z+2.4);spot.color.setHex(sel===0?0xffe080:GHOSTCOL[sel-1]);}
   return{kind:'arc',update,setSel(k){sel=clamp(k,0,4);},hud(){},dispose(){scene.remove(world);disposeTree(world);}};}
 function lumensSelectScene(){setSeed(9);const world=new THREE.Group();scene.add(world);scene.background=new THREE.Color(0);scene.fog=new THREE.FogExp2(0x050000,.09);rig.position.set(0,0,0);rig.rotation.set(0,0,0);
