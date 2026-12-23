@@ -16,5 +16,5 @@ Ouvre la page du jeu dans le navigateur du casque VR (Meta Quest), puis appuie s
 ## Crédits
 
 Game Design & Development : Beud Entertainment.
-Musiques : Juhani Junkala et Joth, sur OpenGameArt.org (licence CC0).
+Musiques : Juhani Junkala, Joth et congusbongus, sur OpenGameArt.org (licence CC0).
 Moteur 3D : three.js.
