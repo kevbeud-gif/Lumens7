@@ -17,4 +17,5 @@ Ouvre la page du jeu dans le navigateur du casque VR (Meta Quest), puis appuie s
 
 Game Design & Development : Beud Entertainment.
 Musiques : Juhani Junkala, Joth et congusbongus, sur OpenGameArt.org (licence CC0).
+Vaisseau Lumens 7 : « Imperial », pack Ultimate Spaceships de Quaternius (CC0).
 Moteur 3D : three.js.
