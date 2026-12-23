@@ -863,6 +863,71 @@ function titleScene(){setSeed(7);const world=new THREE.Group();scene.add(world);
   let t=0;function update(dt){t+=dt;ship.position.y=-1.2+Math.sin(t*.4)*.18;ship.rotation.y=-1.25+Math.sin(t*.13)*.06;ship.rotation.z=.05+Math.sin(t*.21)*.03;planet.rotation.y+=dt*.01;
     ship.userData.beacon.visible=(t%1.6)<.25;camera.rotation.set(Math.sin(t*.1)*.01,Math.sin(t*.07)*.015,0);}
   return{update,hud(){},dispose(){scene.remove(world);disposeTree(world);}};}
+
+// ================= VR MENU SCENES: a still hub (Lumens 7 / Arcade), the arcade select, the Lumens 7 select =================
+function titlePlane(w=7.2,h=2.1,sub=true,txt='LUMENS 7'){const tc=cnv(1024,300),tx=tc.getContext('2d');
+  const draw=()=>{tx.clearRect(0,0,1024,300);tx.textAlign='center';tx.font='170px Bungee,Impact,sans-serif';tx.shadowColor='rgba(255,190,0,.9)';tx.shadowBlur=34;tx.fillStyle='#ffe21a';tx.fillText(txt,512,190);
+    if(sub){tx.shadowBlur=0;tx.fillStyle='#9a97c0';tx.font='600 26px "Chakra Petch",sans-serif';tx.fillText('Game Design & Development : Beud Entertainment',512,270);}};
+  draw();const tt=new THREE.CanvasTexture(tc);tt.colorSpace=THREE.SRGBColorSpace;if(document.fonts)document.fonts.ready.then(()=>{draw();tt.needsUpdate=true;});
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tt,transparent:true,depthWrite:false,fog:false}));}
+function hubScene(){setSeed(7);const world=new THREE.Group();scene.add(world);scene.background=new THREE.Color(0x01010a);scene.fog=null;rig.position.set(0,0,0);rig.rotation.set(0,0,0);
+  world.add(makeStars());{const st2=makeStars();st2.rotation.x=Math.PI;world.add(st2);}
+  const planet=new THREE.Mesh(new THREE.SphereGeometry(30,48,32),new THREE.MeshStandardMaterial({map:texPlanet(),roughness:1}));planet.position.set(-60,22,-130);world.add(planet);
+  const ship=makeShip();ship.position.set(0,.4,-18);ship.rotation.set(.1,-1.25,.05);world.add(ship);
+  const title=titlePlane();title.position.set(0,3.6,-7.5);world.add(title);
+  const amb=new THREE.AmbientLight(0x50608a,1),sun=new THREE.DirectionalLight(0xfff0d8,2.2),alarm=new THREE.PointLight(0xff1a00,0,60,1.2);sun.position.set(30,20,20);alarm.position.set(0,4,-10);world.add(amb,sun,alarm);
+  let t=0,mood='adv',cur=new THREE.Color(0x01010a);const C={adv:new THREE.Color(0x120202),arc:new THREE.Color(0x060a2a)};
+  function update(dt){t+=dt;const want=C[mood];cur.lerp(want,Math.min(1,dt*3));scene.background.copy(cur);ship.userData.beacon.visible=mood==='adv'?(t%1.1)<.3:true;
+    if(mood==='adv'){amb.color.setHex(0x5a1a14);amb.intensity+=(.6-amb.intensity)*Math.min(1,dt*3);sun.intensity+=(.6-sun.intensity)*Math.min(1,dt*3);alarm.intensity=Math.max(0,Math.sin(t*3.2))*140;}
+    else{amb.color.setHex(0x8090ff);amb.intensity+=(1.6-amb.intensity)*Math.min(1,dt*3);sun.intensity+=(2.6-sun.intensity)*Math.min(1,dt*3);alarm.intensity=0;}}
+  return{kind:'hub',update,setMood(m){mood=m;},hud(){},dispose(){scene.remove(world);disposeTree(world);}};}
+function arcadeSelectScene(){setSeed(8);const world=new THREE.Group();scene.add(world);scene.background=new THREE.Color(0x02031a);scene.fog=new THREE.Fog(0x02031a,30,140);rig.position.set(0,0,0);rig.rotation.set(0,0,0);
+  world.add(makeStars());
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.MeshStandardMaterial({map:texNeonFloor(),roughness:.6}));fl.rotation.x=-Math.PI/2;world.add(fl);
+  const gl=makeGlouton(2.1,false);gl.position.set(-3.2,2.3,-7.5);gl.rotation.y=Math.PI/2;world.add(gl);
+  const pm=new THREE.MeshStandardMaterial({color:0xffd9b8,emissive:0xffb080,emissiveIntensity:1.6});const pel=[];for(let k=0;k<12;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(.17,12,8),pm);m.position.set(-1.4+k*.5,2.1,-7.5);world.add(m);pel.push(m);}
+  const ghosts=GHOSTCOL.map((c,k)=>{const gh=makeGhost(c);gh.scale.setScalar(1.25);gh.position.set(3.1+(k%2)*1.5,k<2?2.3:.6,-7.6+(k%2)*.4);world.add(gh);return gh;});
+  const all=[gl,...ghosts],base=all.map(o=>o.scale.x);
+  const halo=new THREE.Mesh(new THREE.RingGeometry(1,1.15,48),new THREE.MeshBasicMaterial({color:0xffe21a,side:THREE.DoubleSide,transparent:true,opacity:.9}));world.add(halo);
+  world.add(new THREE.HemisphereLight(0x9a9aff,0x101030,1.4));const kl=new THREE.DirectionalLight(0xffffff,1.6);kl.position.set(2,6,4);world.add(kl);
+  const spot=new THREE.PointLight(0xffffff,40,10,1.4);world.add(spot);
+  const title=titlePlane(5,1.45,false,'ARCADE');title.position.set(0,5.4,-9);world.add(title);
+  let t=0,sel=0;const camW=new THREE.Vector3();
+  function update(dt){t+=dt;camera.getWorldPosition(camW);setMouth(gl,Math.abs(Math.sin(t*6))*.6);
+    for(const m of pel){m.position.x-=dt*1.3;if(m.position.x<gl.position.x+.9)m.position.x+=12*.5;m.visible=m.position.x<2.2;}
+    ghosts.forEach((gh,k)=>{gh.rotation.y=Math.atan2(camW.x-gh.position.x,camW.z-gh.position.z);gh.userData.body.rotation.y=t*1.5;ghostLook(gh,camW.x,camW.y,camW.z);});
+    all.forEach((o,k)=>{const on=k===sel,tg=base[k]*(on?1.22:.9);o.scale.setScalar(o.scale.x+(tg-o.scale.x)*Math.min(1,dt*8));o.position.y+=((k===0?2.3:k<3?2.3:.6)+(on?Math.sin(t*3)*.12:0)-o.position.y)*Math.min(1,dt*6);});
+    const o=all[sel];const r=sel===0?2.6:1.15;halo.position.set(o.position.x,o.position.y,o.position.z+.05);halo.scale.setScalar(r+Math.sin(t*4)*.05);halo.material.color.setHex(sel===0?0xffe21a:GHOSTCOL[sel-1]);
+    spot.position.set(o.position.x,o.position.y+1.5,o.position.z+2.4);spot.color.setHex(sel===0?0xffe080:GHOSTCOL[sel-1]);}
+  return{kind:'arc',update,setSel(k){sel=clamp(k,0,4);},hud(){},dispose(){scene.remove(world);disposeTree(world);}};}
+function lumensSelectScene(){setSeed(9);const world=new THREE.Group();scene.add(world);scene.background=new THREE.Color(0);scene.fog=new THREE.FogExp2(0x050000,.09);rig.position.set(0,0,0);rig.rotation.set(0,0,0);
+  const wm=new THREE.MeshStandardMaterial({map:texMetalWall(1),roughness:.85,metalness:.4}),fm=new THREE.MeshStandardMaterial({map:texMetalFloor(),roughness:.8,metalness:.5});
+  const L=26,W=3.4,H=3;const floor=new THREE.Mesh(new THREE.PlaneGeometry(W,L),fm);floor.rotation.x=-Math.PI/2;floor.position.z=-L/2+2;world.add(floor);
+  const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,L),new THREE.MeshStandardMaterial({map:texCeiling(),roughness:.9}));ceil.rotation.x=Math.PI/2;ceil.position.set(0,H,-L/2+2);world.add(ceil);
+  for(const sx of[-1,1]){const w=new THREE.Mesh(new THREE.PlaneGeometry(L,H),wm);w.position.set(sx*W/2,H/2,-L/2+2);w.rotation.y=-sx*Math.PI/2;world.add(w);}
+  const end=new THREE.Mesh(new THREE.PlaneGeometry(W,H),wm);end.position.set(0,H/2,-L+2);world.add(end);
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(W,H),wm);back.position.set(0,H/2,2);back.rotation.y=Math.PI;world.add(back);
+  const blood=new THREE.Mesh(new THREE.PlaneGeometry(2.2,1.6),new THREE.MeshBasicMaterial({map:texBlood(),transparent:true,depthWrite:false}));blood.position.set(-W/2+.02,1.2,-5);blood.rotation.y=Math.PI/2;world.add(blood);
+  const wr=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.8),new THREE.MeshBasicMaterial({map:texWriting('IL A FAIM'),transparent:true,depthWrite:false}));wr.position.set(W/2-.02,1.7,-7);wr.rotation.y=-Math.PI/2;world.add(wr);
+  for(let k=0;k<3;k++){const pod=makePod(k===1?'bones':'empty');pod.position.set((k%2?1:-1)*(W/2-.5),0,-9-k*3.2);pod.rotation.y=(k%2?-1:1)*Math.PI/2;world.add(pod);}
+  // the Glouton waits at the far end, barely lit
+  const gl=makeGlouton(1.15,true);gl.position.set(0,1.2,-L+3.4);world.add(gl);const eyeL=new THREE.PointLight(0xff2000,6,4,1.5);eyeL.position.set(0,1.6,-L+4.6);world.add(eyeL);
+  const red=new THREE.SpotLight(0xff1a00,0,18,.6,.5,1.2);red.position.set(0,H-.1,-3);red.target.position.set(0,0,-6);world.add(red,red.target);
+  const flick=new THREE.PointLight(0xd8e0ff,0,9,1.6);flick.position.set(0,H-.3,-1.5);world.add(flick);world.add(new THREE.AmbientLight(0x200606,.6));
+  let t=0,nextFl=0;const camW=new THREE.Vector3();
+  function update(dt){t+=dt;camera.getWorldPosition(camW);const a=t*2.4;red.target.position.set(Math.sin(a)*3,0,-6+Math.cos(a)*3);red.intensity=60+Math.sin(t*9)*10;
+    nextFl-=dt;if(nextFl<=0){flick.intensity=R()<.35?0:R()*16;nextFl=.04+R()*(R()<.1?1.2:.15);}
+    setMouth(gl,.25+Math.abs(Math.sin(t*.9))*.2);gl.position.x=Math.sin(t*.5)*.25;gl.rotation.y=Math.atan2(camW.x-gl.position.x,camW.z-gl.position.z);eyeL.intensity=4+Math.sin(t*5)*2;
+    if(st0.beat<=0){st0.beat=60/72;sfx.beat(.5);}st0.beat-=dt;}
+  const st0={beat:1};
+  return{kind:'adv',update,hud(){},dispose(){scene.remove(world);disposeTree(world);}};}
+const MENU_MUSIC={adv:['horror',{track:'horreur'}],arc:['menu',{track:'menu'}],lumens:['horror',{track:'cauchemar'}],arcade:['menu',{track:'stage1'}]};
+function menuSync(){if(!inXR||mode!=='menu'||!vm.open)return;
+  const pg=vm.page,want=pg==='arcade'?'arc':pg==='horreur'?'adv':'hub';
+  if(!G||G.kind!==want){if(G)G.dispose();G=want==='arc'?arcadeSelectScene():want==='adv'?lumensSelectScene():hubScene();}
+  let mus;if(want==='hub'){const m=vm.page==='main'?(vm.sel===1?'arc':vm.sel===0?'adv':vm.hubMood||'adv'):vm.hubMood||'adv';vm.hubMood=m;G.setMood(m);mus=MENU_MUSIC[m];}
+  else if(want==='arc'){if(vm.sel<5)G.setSel(vm.sel);mus=MENU_MUSIC.arcade;}else mus=MENU_MUSIC.lumens;
+  music.play(mus[0],mus[1]);}
 // ================= PROLOGUE (VR entry): black screen, the legend types itself in yellow on a panel anchored in the world =================
 const PROLOGUE=[
  ['t','LA LÉGENDE DU GLOUTON'],
@@ -1445,7 +1510,7 @@ function startGame(m,carry){if(G)G.dispose();entry=null;setExp(1);mode=m;camera.
   const horrorM=m==='horreur'||m==='cauchemar'||m==='tuto';}
 function startPrologue(){if(G)G.dispose();rig.position.set(0,0,0);rig.rotation.set(0,0,0);camera.position.set(0,inXR?0:1.6,0);camera.rotation.set(0,0,0);yaw=0;pitch=0;entry=null;setExp(1);mode='prologue';vm.open=false;vm.stack=[];msgQ.text='';music.play('horror',{track:'prologue'});$('menu').classList.add('off');
   G=prologue(()=>{goMenu();vm.open=true;vm.page='main';vm.sel=0;vm.stack=[];});}
-function goMenu(){if(G)G.dispose();entry=null;setExp(1);mode='menu';camera.position.set(0,0,0);camera.rotation.set(0,0,0);fade(0,0);msgQ.text='';G=inXR?lobby():PC?arcade('demo'):titleScene();music.play('menu',{track:'menu'});vm.open=false;vm.stack=[];$('menu').classList.toggle('off',inXR);showBest();if(document.pointerLockElement)document.exitPointerLock();wasLocked=false;}
+function goMenu(){if(G)G.dispose();entry=null;setExp(1);mode='menu';camera.position.set(0,0,0);camera.rotation.set(0,0,0);fade(0,0);msgQ.text='';G=inXR?hubScene():PC?arcade('demo'):titleScene();music.play('menu',{track:'menu'});vm.open=false;vm.stack=[];$('menu').classList.toggle('off',inXR);showBest();if(document.pointerLockElement)document.exitPointerLock();wasLocked=false;}
 function launch(m){initAudio();if(!crA.paused)crA.pause();music.resume();
   if(!PC){if(!navigator.xr){$('vrnote').textContent='Casque VR requis : ouvrez cette page dans le navigateur de votre casque.';return;}
     navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}).then(s=>renderer.xr.setSession(s)).then(()=>startGame(m)).catch(()=>{$('vrnote').textContent=NOVR;$('vrnote').scrollIntoView({block:'center',behavior:'smooth'});});}
@@ -1476,12 +1541,13 @@ function vmItems(){const back={t:'‹ Retour',f:vmBack,keep:true},quit=inXR?[{t:
       {t:`Confort · bords sombres : ${CFG.vig?'oui':'non'}`,adj:()=>{CFG.vig=!CFG.vig;saveCFG();}},back];
     case 'credits':return[{t:'▶ Musiques ›',f:()=>vmGo('musiques'),keep:true},back];
     case 'musiques':return[...Object.entries(TRACKS).map(([k,t])=>({t:`${music.track===k&&vm.prev?'♪ ':'▶ '}${t.t} — ${t.a}`,f:()=>{if(!vm.prev)vm.prev={style:music.style,o:music.o,track:music.track};music.play('__preview',{track:k});},keep:true})),back];
-    case 'main':return[{t:'Arcade',f:()=>vmGo('arcade'),keep:true},{t:'Lumens 7',f:()=>vmGo('horreur'),keep:true},{t:'Options',f:()=>vmGo('options'),keep:true},{t:'Crédits',f:()=>vmGo('credits'),keep:true},...quit];
+    case 'main':return[{t:'Lumens 7',f:()=>vmGo('horreur'),keep:true},{t:'Arcade',f:()=>vmGo('arcade'),keep:true},{t:'Options',f:()=>vmGo('options'),keep:true},{t:'Crédits',f:()=>vmGo('credits'),keep:true},...quit];
     default:return[{t:'Reprendre',f:()=>{}},{t:mode==='horreur'||mode==='cauchemar'||mode==='demo'?'Recommencer le secteur':'Recommencer',f:()=>startGame(mode,G&&G.carry)},{t:'Options',f:()=>vmGo('options'),keep:true},{t:'Crédits',f:()=>vmGo('credits'),keep:true},{t:'Menu principal',f:()=>goMenu()},...quit];}}
-function vmUpdate(){const it=vmItems();vm.sel=clamp(vm.sel,0,it.length-1);const[mx,my]=moveInput();
-  if(Math.abs(my)>.6){if(!vm.ly){vm.ly=true;vm.sel=(vm.sel+(my>0?-1:1)+it.length)%it.length;tone(700,.03,{type:'sine',v:.06});}}else vm.ly=false;
+function vmUpdate(){vmUpdate0();menuSync();}
+function vmUpdate0(){const it=vmItems();vm.sel=clamp(vm.sel,0,it.length-1);const[mx,my]=moveInput();
+  if(Math.abs(my)>.6){if(!vm.ly){vm.ly=true;if(vm.page==='arcade')vm.sel=my>0?(vm.sel===5?(vm.arcLast||0):vm.sel):(vm.sel<5?(vm.arcLast=vm.sel,5):5);else vm.sel=(vm.sel+(my>0?-1:1)+it.length)%it.length;tone(700,.03,{type:'sine',v:.06});}}else vm.ly=false;
   const cur=it[vm.sel];
-  if(Math.abs(mx)>.6){if(!vm.lx){vm.lx=true;if(cur.adj){cur.adj(mx>0?1:-1);tone(900,.03,{type:'sine',v:.06});}else if(vm.page==='main'&&vm.sel<2){vm.sel=mx>0?1:0;tone(700,.03,{type:'sine',v:.06});}}}else vm.lx=false;
+  if(Math.abs(mx)>.6){if(!vm.lx){vm.lx=true;if(cur.adj){cur.adj(mx>0?1:-1);tone(900,.03,{type:'sine',v:.06});}else if(vm.page==='main'&&vm.sel<2){vm.sel=mx>0?1:0;tone(700,.03,{type:'sine',v:.06});}else if(vm.page==='arcade'&&vm.sel<5){vm.sel=clamp(vm.sel+(mx>0?1:-1),0,4);tone(700,.03,{type:'sine',v:.06});}}}else vm.lx=false;
   if(act.confirm){act.confirm=false;act.use=false;tone(1100,.05,{type:'sine',v:.08});
     if(cur.adj)cur.adj(2);
     else{if(!cur.keep&&vm.page!=='main'&&vm.page!=='arcade'&&vm.page!=='horreur')vm.open=false;cur.f();}}}
@@ -1505,28 +1571,23 @@ function drawShipIcon(cx,cy,w,t){const h=w*.18;hx.save();hx.translate(cx,cy);hx.
   hx.fillStyle='#ffe7a0';for(let k=0;k<4;k++)hx.fillRect(w*.11+k*w*.035,-h*.92,w*.02,h*.2);
   hx.fillStyle='#3a6cff';hx.shadowColor='#3a6cff';hx.shadowBlur=20;hx.fillRect(-w*.47,-h*.32,w*.05,h*.64);hx.shadowBlur=0;
   if(t%1.6<.3){hx.fillStyle='#ff2a10';hx.shadowColor='#ff2a10';hx.shadowBlur=16;hx.beginPath();hx.arc(w*.17,-h*1.15,h*.12,0,7);hx.fill();hx.shadowBlur=0;}hx.restore();}
-function drawVMMain(){const it=vmItems(),t=clock;hx.textAlign='center';
-  const cw=Math.min(HW*.36,520),ch=HH*.5,gap=HW*.04,y=HH*.24;
-  [0,1].forEach(k=>{const x=HW/2+(k?gap/2:-gap/2-cw),sel=vm.sel===k;hx.save();
-    rrect(x,y,cw,ch,26);hx.fillStyle=k?'rgba(14,4,4,.92)':'rgba(4,6,26,.92)';hx.fill();hx.clip();
-    if(k===0){// arcade: the Glouton eats a row of gommes, the spectres wait on the other side
-      hx.strokeStyle='#3a4bff';hx.lineWidth=6;hx.shadowColor='#3a4bff';hx.shadowBlur=14;rrect(x+18,y+ch*.3,cw-36,ch*.34,18);hx.stroke();hx.shadowBlur=0;
-      const cy=y+ch*.47,gx=x+cw*.16+((t*60)%(cw*.08));hx.fillStyle='#ffd9b8';for(let i=0;i<9;i++){const dx=x+cw*.2+i*cw*.045;if(dx>gx+8)hx.fillRect(dx-4,cy-4,8,8);}
-      drawGloutonIcon(gx,cy,ch*.075,Math.abs(Math.sin(t*9)));
-      ['#ff3b2f','#ff8de0','#38e8ff','#ffa13a'].forEach((c,i)=>drawSpectreIcon(x+cw*.66+i*cw*.075,cy-ch*.01+Math.sin(t*3+i)*3,ch*.045,c,t));}
-    else{// lumens 7: the ship adrift in front of a dying red light
-      const g=hx.createRadialGradient(x+cw*.75,y+ch*.3,10,x+cw*.75,y+ch*.3,cw*.6);g.addColorStop(0,'rgba(140,20,10,.6)');g.addColorStop(1,'rgba(0,0,0,0)');hx.fillStyle=g;hx.fillRect(x,y,cw,ch);
-      hx.fillStyle='#fff';for(let i=0;i<40;i++){const sx=x+((i*97)%cw),sy=y+((i*53)%(ch*.7));hx.fillRect(sx,sy,1.5,1.5);}
-      drawShipIcon(x+cw*.5,y+ch*.44+Math.sin(t*.8)*4,cw*.72,t);}
-    hx.restore();
-    rrect(x,y,cw,ch,26);hx.lineWidth=sel?6:2;hx.strokeStyle=sel?(k?'#ff3b2f':'#ffe21a'):'rgba(255,255,255,.2)';if(sel){hx.shadowColor=hx.strokeStyle;hx.shadowBlur=22;}hx.stroke();hx.shadowBlur=0;
-    hx.fillStyle=k?'#ff3b2f':'#ffe21a';hx.font=`${Math.round(ch*.13)}px Bungee,Impact,sans-serif`;hx.fillText(k?'LUMENS 7':'ARCADE',x+cw/2,y+ch*.84);
-    hx.fillStyle='#cfcbef';hx.font=`600 ${Math.round(ch*.052)}px 'Chakra Petch',sans-serif`;hx.fillText(k?'L\'aventure : échappez au Glouton':'Bonus : gommes, spectres et néon',x+cw/2,y+ch*.94);});
-  const sm=it.slice(2),bw=Math.min(220,HW*.16),by=y+ch+HH*.06,bx0=HW/2-(sm.length*bw+(sm.length-1)*20)/2;
-  sm.forEach((o,i)=>{const k=i+2,sel=vm.sel===k,x=bx0+i*(bw+20);rrect(x,by,bw,HH*.07,14);hx.fillStyle=sel?'rgba(255,226,26,.18)':'rgba(10,10,30,.8)';hx.fill();hx.lineWidth=sel?3:1.5;hx.strokeStyle=sel?'#ffe21a':'rgba(255,255,255,.25)';hx.stroke();
-    hx.fillStyle=sel?'#ffe21a':'#ddd';hx.font=`600 ${Math.round(HH*.03)}px 'Chakra Petch',sans-serif`;hx.fillText(o.t,x+bw/2,by+HH*.047);});
+function drawVMMain(){const it=vmItems(),t=0;hx.textAlign='center';
+  const cw=Math.min(HW*.34,500),ch=HH*.46,gap=HW*.05,y=HH*.3;
+  [0,1].forEach(k=>{const arc=k===1,x=HW/2+(k?gap/2:-gap/2-cw),sel=vm.sel===k;hx.save();
+    rrect(x,y,cw,ch,26);hx.fillStyle=arc?'rgba(4,6,30,.9)':'rgba(16,2,2,.92)';hx.fill();hx.clip();
+    if(arc){hx.strokeStyle='#3a4bff';hx.lineWidth=6;hx.shadowColor='#3a4bff';hx.shadowBlur=14;rrect(x+18,y+ch*.3,cw-36,ch*.34,18);hx.stroke();hx.shadowBlur=0;
+      const cy=y+ch*.47,gx=x+cw*.2;hx.fillStyle='#ffd9b8';for(let i=0;i<7;i++)hx.fillRect(x+cw*.3+i*cw*.045-4,cy-4,8,8);
+      drawGloutonIcon(gx,cy,ch*.085,.6);['#ff3b2f','#ff8de0','#38e8ff','#ffa13a'].forEach((c,i)=>drawSpectreIcon(x+cw*.66+i*cw*.075,cy-ch*.01,ch*.045,c,0));}
+    else{const g=hx.createRadialGradient(x+cw*.7,y+ch*.3,10,x+cw*.7,y+ch*.3,cw*.7);g.addColorStop(0,'rgba(150,20,10,.65)');g.addColorStop(1,'rgba(0,0,0,0)');hx.fillStyle=g;hx.fillRect(x,y,cw,ch);
+      hx.fillStyle='#fff';for(let i=0;i<40;i++)hx.fillRect(x+((i*97)%cw),y+((i*53)%(ch*.7)),1.5,1.5);drawShipIcon(x+cw*.5,y+ch*.44,cw*.72,0);}
+    hx.restore();rrect(x,y,cw,ch,26);hx.lineWidth=sel?7:2;hx.strokeStyle=sel?(arc?'#ffe21a':'#ff3b2f'):'rgba(255,255,255,.2)';if(sel){hx.shadowColor=hx.strokeStyle;hx.shadowBlur=26;}hx.stroke();hx.shadowBlur=0;
+    hx.fillStyle=arc?'#ffe21a':'#ff3b2f';hx.font=`${Math.round(ch*.14)}px Bungee,Impact,sans-serif`;hx.fillText(arc?'ARCADE':'LUMENS 7',x+cw/2,y+ch*.84);
+    hx.fillStyle='#cfcbef';hx.font=`600 ${Math.round(ch*.055)}px 'Chakra Petch',sans-serif`;hx.fillText(arc?'Gommes, spectres et néon':'Échappez au Glouton',x+cw/2,y+ch*.94);});
+  const sm=it.slice(2),bw=Math.min(220,HW*.16),by=y+ch+HH*.05,bx0=HW/2-(sm.length*bw+(sm.length-1)*20)/2;
+  sm.forEach((o,i)=>{const k=i+2,sel=vm.sel===k,x=bx0+i*(bw+20);rrect(x,by,bw,HH*.065,14);hx.fillStyle=sel?'rgba(255,226,26,.18)':'rgba(10,10,30,.8)';hx.fill();hx.lineWidth=sel?3:1.5;hx.strokeStyle=sel?'#ffe21a':'rgba(255,255,255,.25)';hx.stroke();
+    hx.fillStyle=sel?'#ffe21a':'#ddd';hx.font=`600 ${Math.round(HH*.028)}px 'Chakra Petch',sans-serif`;hx.fillText(o.t,x+bw/2,by+HH*.044);});
   vmHint();hx.textAlign='left';}
-function drawVMAdv(){const it=vmItems(),t=clock,w=Math.min(HW*.62,860),lh=HH*.105,h=it.length*lh+HH*.2,x=(HW-w)/2,y=(HH-h)/2-HH*.02;
+function drawVMAdv(){const it=vmItems(),t=clock,w=Math.min(HW*.56,780),lh=HH*.095,h=it.length*lh+HH*.2,x=(HW-w)/2,y=Math.max(HH*.3,(HH-h)/2+HH*.08);
   const fl=(Math.sin(t*23)>.94||Math.sin(t*7.3)>.985)?.55:1;hx.save();rrect(x,y,w,h,8);hx.fillStyle='rgba(10,3,2,.94)';hx.fill();hx.clip();
   hx.fillStyle='rgba(120,40,20,.12)';for(let i=0;i<14;i++)hx.fillRect(x+((i*131)%w),y+((i*71)%h),60+((i*37)%120),3);// rust streaks
   hx.fillStyle='rgba(255,255,255,.03)';for(let yy=y;yy<y+h;yy+=4)hx.fillRect(x,yy,w,1);// scanlines
@@ -1539,16 +1600,12 @@ function drawVMAdv(){const it=vmItems(),t=clock,w=Math.min(HW*.62,860),lh=HH*.10
     hx.fillStyle=sel?'#ffd8c8':'#a58e86';hx.font=`600 ${Math.round(HH*.036)}px 'Chakra Petch',sans-serif`;hx.fillText((sel?'> ':'  ')+o.t.toUpperCase(),x+40,yy+lh*.42);
     if(o.d){hx.fillStyle=sel?'#c9a59a':'#6e5a54';hx.font=`500 ${Math.round(HH*.022)}px 'Chakra Petch',sans-serif`;hx.fillText(o.d,x+76,yy+lh*.74);}});
   vmHint();hx.textAlign='left';}
-function drawVMArc(){const it=vmItems(),t=clock,w=Math.min(HW*.6,820),lh=HH*.088,h=it.length*lh+HH*.19,x=(HW-w)/2,y=(HH-h)/2-HH*.02;
-  rrect(x,y,w,h,22);hx.fillStyle='rgba(3,4,22,.94)';hx.fill();hx.lineWidth=5;hx.strokeStyle='#3a4bff';hx.shadowColor='#3a4bff';hx.shadowBlur=18;hx.stroke();rrect(x+10,y+10,w-20,h-20,16);hx.lineWidth=2;hx.stroke();hx.shadowBlur=0;
-  hx.textAlign='center';hx.fillStyle='#ffe21a';hx.shadowColor='#ffb000';hx.shadowBlur=14;hx.font=`${Math.round(HH*.055)}px Bungee,Impact,sans-serif`;hx.fillText('ARCADE',HW/2,y+HH*.085);hx.shadowBlur=0;
-  hx.fillStyle='#ffd9b8';for(let i=0;i<16;i++){const dx=x+w*.12+i*w*.05;hx.fillRect(dx-3,y+HH*.115,6,6);}
-  const cols=['#ff3b2f','#ff8de0','#38e8ff','#ffa13a'];
-  it.forEach((o,k)=>{const yy=y+HH*.15+k*lh,sel=vm.sel===k;if(sel){rrect(x+30,yy,w-60,lh*.86,12);hx.fillStyle='rgba(255,226,26,.14)';hx.fill();hx.strokeStyle='#ffe21a';hx.lineWidth=2;hx.stroke();}
-    const ix=x+70,iy=yy+lh*.43;if(o.g!=null)drawSpectreIcon(ix,iy-lh*.05,lh*.26,cols[o.g],t);else if(o.d)drawGloutonIcon(ix,iy,lh*.28,sel?Math.abs(Math.sin(t*9)):.5);
-    hx.textAlign='left';hx.fillStyle=o.g!=null?cols[o.g]:sel?'#ffe21a':'#ddd';hx.font=`${Math.round(HH*.032)}px Bungee,Impact,sans-serif`;hx.fillText(o.t.toUpperCase(),x+(o.d?115:70),yy+lh*.46);
-    if(o.d&&sel){hx.fillStyle='#9fb0ff';hx.font=`600 ${Math.round(HH*.02)}px 'Chakra Petch',sans-serif`;hx.fillText(o.d,x+115,yy+lh*.74);}});
-  vmHint();hx.textAlign='left';}
+function drawVMArc(){const it=vmItems(),cols=['#ffe21a','#ff3b2f','#ff8de0','#38e8ff','#ffa13a'],w=Math.min(HW*.5,700),h=HH*.2,x=(HW-w)/2,y=HH*.7,back=vm.sel===5,k=Math.min(vm.sel,4),o=it[k];
+  rrect(x,y,w,h,18);hx.fillStyle='rgba(3,4,22,.88)';hx.fill();hx.lineWidth=3;hx.strokeStyle='#3a4bff';hx.shadowColor='#3a4bff';hx.shadowBlur=14;hx.stroke();hx.shadowBlur=0;
+  hx.textAlign='center';hx.fillStyle=back?'#777':cols[k];hx.font=`${Math.round(HH*.05)}px Bungee,Impact,sans-serif`;hx.fillText(k===0?'LE GLOUTON':o.t.replace('Jouer ','').toUpperCase(),HW/2,y+h*.36);
+  hx.fillStyle='#cfd6ff';hx.font=`600 ${Math.round(HH*.026)}px 'Chakra Petch',sans-serif`;hx.fillText(o.d,HW/2,y+h*.58);
+  hx.fillStyle=back?'#ffe21a':'#8a90c0';hx.font=`600 ${Math.round(HH*.024)}px 'Chakra Petch',sans-serif`;hx.fillText(back?'> ‹ RETOUR <':'◀  stick : changer de personnage  ▶     Gâchette : jouer     bas : ‹ retour',HW/2,y+h*.84);
+  hx.textAlign='left';}
 // ---------- settings panel (menu) ----------
 function syncOpts(){if(!$('o_vol'))return;$('o_vol').value=CFG.vol;$('o_mus').value=CFG.mus;$('o_bright').value=CFG.bright;$('o_diff').value=CFG.diff;$('o_turn').value=CFG.turn;$('o_vig').checked=CFG.vig;$('o_fov').value=String(CFG.fov);$('o_shadow').checked=CFG.shadows;}
 [['o_vol','vol'],['o_mus','mus'],['o_bright','bright']].forEach(([id,k])=>$(id).addEventListener('input',e=>{CFG[k]=+e.target.value;saveCFG();if(k==='mus'||k==='vol'){initAudio();}}));
