@@ -11,7 +11,7 @@ Ouvre la page du jeu dans le navigateur du casque VR (Meta Quest), puis appuie s
 ## Modes
 
 - **Aventure de Lumens 7** : 4 secteurs (cryogénie, quartiers de l'équipage, serres hydroponiques, cœur du réacteur), 11 journaux, 3 fins. Aussi : tutoriel, Cauchemar et Démo.
-- **Arcade (bonus)** : jouer le Glouton ou un spectre dans des labyrinthes néon.
+- **Arcade (bonus)** : à découvrir en jouant.
 
 ## Crédits
 
